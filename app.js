@@ -106,13 +106,13 @@ $('startUrge').onclick = () => {
   clearInterval(urgeInterval);
   let seconds = 15 * 60;
   const box = $('breathBox');
-  box.textContent = 'Breathe in…';
+  box.textContent = 'Breathe in…'; if (typeof sfx !== 'undefined') sfx.breatheIn();
   box.classList.add('in');
   let breathingIn = true;
   const breathInterval = setInterval(() => {
     breathingIn = !breathingIn;
     box.classList.toggle('in', breathingIn);
-    box.textContent = breathingIn ? 'Breathe in…' : 'Breathe out…';
+    box.textContent = breathingIn ? 'Breathe in…' : 'Breathe out…'; if (typeof sfx !== 'undefined') (breathingIn ? sfx.breatheIn : sfx.breatheOut)();
   }, 4000);
   urgeInterval = setInterval(() => {
     seconds--;
@@ -167,3 +167,64 @@ function confetti() {
 }
 $('checkin').addEventListener('click', confetti);
 $('beatCraving').addEventListener('click', confetti);
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+
+// ---------- Interactive sounds (Web Audio, no audio files) ----------
+let audioCtx = null, rainNodes = null;
+const soundOn = () => store.get('soundOn', true);
+function ac() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur = 0.18, type = 'sine', vol = 0.16, when = 0) {
+  if (!soundOn()) return;
+  const ctx = ac(), t = ctx.currentTime + when;
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+const sfx = {
+  tap:    () => tone(660, 0.09, 'triangle', 0.10),
+  save:   () => { tone(523, .16); tone(784, .22, 'sine', .16, .12); },
+  win:    () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .18, i * .11)),
+  breatheIn:  () => tone(392, 1.6, 'sine', 0.07),
+  breatheOut: () => tone(294, 1.8, 'sine', 0.07),
+  slip:   () => tone(220, .35, 'sine', .12)
+};
+function rain(on) {
+  const ctx = ac();
+  if (on && !rainNodes) {
+    const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; data[i] = last * 3.2; }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 900;
+    const gain = ctx.createGain(); gain.gain.value = 0.14;
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start();
+    rainNodes = { src, gain };
+  } else if (!on && rainNodes) {
+    rainNodes.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
+    const n = rainNodes; setTimeout(() => n.src.stop(), 700);
+    rainNodes = null;
+  }
+}
+function paintSoundButtons() {
+  $('soundToggle').textContent = 'Sound: ' + (soundOn() ? 'ON 🔊' : 'OFF 🔇');
+  $('rainToggle').textContent = '🌧️ Calming rain: ' + (rainNodes ? 'ON' : 'OFF');
+}
+$('soundToggle').onclick = () => { store.set('soundOn', !soundOn()); if (!soundOn()) rain(false); paintSoundButtons(); sfx.tap(); };
+$('rainToggle').onclick = () => { if (!soundOn()) store.set('soundOn', true); rain(!rainNodes); paintSoundButtons(); };
+document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.id !== 'soundToggle') sfx.tap(); }));
+$('savePlan').addEventListener('click', sfx.save);
+$('checkin').addEventListener('click', sfx.win);
+$('beatCraving').addEventListener('click', sfx.win);
+$('slipped').addEventListener('click', sfx.slip);
+paintSoundButtons();

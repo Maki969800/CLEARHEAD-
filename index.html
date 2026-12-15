@@ -6,6 +6,8 @@
 <title>ClearHead — Quit Weed, One Day at a Time</title>
 <meta name="theme-color" content="#14532d">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body>
 <header>
@@ -22,6 +24,13 @@
       <div><strong id="cravingsBeaten">0</strong><small>cravings beaten</small></div>
     </div>
     <p id="quitDateLabel" class="muted"></p>
+  </section>
+
+  <section class="card">
+    <h2>🔊 Sound</h2>
+    <p class="muted">Interactive chimes, breathing tones and calming rain — generated live, no downloads.</p>
+    <button id="soundToggle" class="secondary">Sound: ON</button>
+    <button id="rainToggle" class="secondary">🌧️ Calming rain: OFF</button>
   </section>
 
   <section class="card" id="setupCard">
