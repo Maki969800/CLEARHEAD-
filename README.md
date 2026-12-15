@@ -10,8 +10,8 @@ No judgment, just progress. Your data stays on your device (browser localStorage
 2. In Termux:
    ```bash
    pkg update && pkg install git python
-   git clone https://github.com/Maki969800/clearhead.git
-   cd clearhead
+   git clone https://github.com/Maki969800/CLEARHEAD-.git
+   cd CLEARHEAD-
    python -m http.server 8000
    ```
 3. Open Chrome on the same phone and go to `http://localhost:8000`
@@ -21,7 +21,7 @@ No judgment, just progress. Your data stays on your device (browser localStorage
 ## Edit it on your phone
 
 ```bash
-cd clearhead
+cd CLEARHEAD-
 nano index.html   # or style.css / app.js
 git add .
 git commit -m "Describe your change"
