@@ -72,7 +72,6 @@ $('savePlan').onclick = () => {
     reason: $('reason').value.trim()
   });
   render();
-  alert('Plan saved. Day one starts now 💪');
 };
 
 $('beatCraving').onclick = () => {
@@ -92,8 +91,8 @@ $('checkin').onclick = () => {
   render();
 };
 
-$('slipped').onclick = () => {
-  if (!confirm('Reset your streak to today? No shame — what matters is you came back.')) return;
+$('slipped').onclick = async () => {
+  if (!(await confirmModal('🌱', 'Reset your streak?', 'No shame — a slip is data, not failure. What matters is you came back.', 'Reset to today'))) return;
   const p = plan() || { jointsPerDay: 2, costPerJoint: 100, reason: '' };
   p.quitDate = new Date().toISOString().slice(0, 10);
   store.set('plan', p);
@@ -256,3 +255,66 @@ $('saveSettings').onclick = () => {
 };
 ['setTheme','setAnim','setFont'].forEach(id => $(id).addEventListener('change', () => $('saveSettings').click()));
 applySettings();
+
+// ---------- Designed popups, dropdowns & icons ----------
+function toast(msg) {
+  let wrap = document.querySelector('.toast-wrap');
+  if (!wrap) { wrap = document.createElement('div'); wrap.className = 'toast-wrap'; document.body.appendChild(wrap); }
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3200);
+}
+function confirmModal(icon, title, body, yesText) {
+  return new Promise(resolve => {
+    const back = document.createElement('div'); back.className = 'modal-back';
+    back.innerHTML = `<div class="modal"><div class="big-icon">${icon}</div><h3>${title}</h3><p>${body}</p>
+      <div class="row"><button class="secondary" data-no>Not now</button><button data-yes>${yesText}</button></div></div>`;
+    document.body.appendChild(back);
+    back.querySelector('[data-yes]').onclick = () => { back.remove(); resolve(true); };
+    back.querySelector('[data-no]').onclick = () => { back.remove(); resolve(false); };
+    back.onclick = e => { if (e.target === back) { back.remove(); resolve(false); } };
+  });
+}
+// Replace plain alert/confirm flows with designed popups
+$('savePlan').addEventListener('click', () => toast('🎯 Plan saved. Day one starts now 💪'));
+$('checkin').addEventListener('click', () => toast('✅ Checked in smoke-free. Proud of you!'));
+$('beatCraving').addEventListener('click', () => toast('💪 Craving beaten. That wave passed.'));
+$('saveSettings').addEventListener('click', () => toast('🎨 Settings saved'));
+// Icon badges on card headings
+document.querySelectorAll('.card h2').forEach(h => {
+  const m = h.textContent.trim().match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
+  if (m) h.innerHTML = `<span class="icon-badge">${m[1]}</span><span>${m[2]}</span>`;
+});
+// Custom dropdown menus (keeps the real <select> underneath for values/events)
+document.querySelectorAll('select').forEach(sel => {
+  const wrap = document.createElement('div'); wrap.className = 'dropdown';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dropdown-btn';
+  const menu = document.createElement('div'); menu.className = 'dropdown-menu';
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(btn); wrap.appendChild(menu); wrap.appendChild(sel);
+  sel.style.display = 'none';
+  const paint = () => {
+    btn.textContent = sel.options[sel.selectedIndex]?.textContent || '';
+    menu.innerHTML = '';
+    [...sel.options].forEach(opt => {
+      const item = document.createElement('button');
+      item.type = 'button'; item.className = 'dropdown-item' + (opt.selected ? ' selected' : '');
+      item.textContent = opt.textContent;
+      item.onclick = () => {
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        wrap.classList.remove('open'); paint();
+        if (typeof sfx !== 'undefined') sfx.tap();
+      };
+      menu.appendChild(item);
+    });
+  };
+  btn.onclick = e => {
+    e.stopPropagation();
+    document.querySelectorAll('.dropdown.open').forEach(d => { if (d !== wrap) d.classList.remove('open'); });
+    wrap.classList.toggle('open');
+  };
+  sel.addEventListener('change', paint);
+  paint();
+});
+document.addEventListener('click', () => document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open')));
