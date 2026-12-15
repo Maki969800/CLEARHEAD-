@@ -49,7 +49,7 @@ function render() {
     $('costPerJoint').value = p.costPerJoint;
     $('reason').value = p.reason || '';
     const saved = Math.round(days * p.jointsPerDay * p.costPerJoint);
-    $('moneySaved').textContent = 'KSh ' + saved.toLocaleString();
+    $('moneySaved').textContent = (store.get('settings',{}).currency || 'KSh') + ' ' + saved.toLocaleString();
     $('jointsAvoided').textContent = Math.round(days * p.jointsPerDay);
     $('quitDateLabel').textContent = 'Quit date: ' + p.quitDate + (p.reason ? ' · Why: ' + p.reason : '');
   }
@@ -228,3 +228,31 @@ $('checkin').addEventListener('click', sfx.win);
 $('beatCraving').addEventListener('click', sfx.win);
 $('slipped').addEventListener('click', sfx.slip);
 paintSoundButtons();
+
+// ---------- Customization settings ----------
+function settings() { return store.get('settings', { name: '', theme: 'emerald', currency: 'KSh', font: '16', anim: 'on' }); }
+function applySettings() {
+  const s = settings();
+  document.documentElement.dataset.theme = s.theme;
+  document.documentElement.dataset.anim = s.anim;
+  document.body.style.fontSize = s.font + 'px';
+  $('setName').value = s.name || '';
+  $('setTheme').value = s.theme;
+  $('setCurrency').value = s.currency || 'KSh';
+  $('setFont').value = s.font;
+  $('setAnim').value = s.anim;
+  if (s.name) $('tagline').textContent = `You got this, ${s.name}. One day at a time.`;
+}
+$('saveSettings').onclick = () => {
+  store.set('settings', {
+    name: $('setName').value.trim(),
+    theme: $('setTheme').value,
+    currency: $('setCurrency').value.trim() || 'KSh',
+    font: $('setFont').value,
+    anim: $('setAnim').value
+  });
+  applySettings(); render();
+  if (typeof sfx !== 'undefined') sfx.save();
+};
+['setTheme','setAnim','setFont'].forEach(id => $(id).addEventListener('change', () => $('saveSettings').click()));
+applySettings();

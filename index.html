@@ -12,7 +12,7 @@
 <body>
 <header>
   <h1>🌿 ClearHead</h1>
-  <p>Quit weed, one day at a time. No judgment — just progress.</p>
+  <p id="tagline">Quit weed, one day at a time. No judgment — just progress.</p>
 </header>
 
 <main>
@@ -24,6 +24,35 @@
       <div><strong id="cravingsBeaten">0</strong><small>cravings beaten</small></div>
     </div>
     <p id="quitDateLabel" class="muted"></p>
+  </section>
+
+  <section class="card" id="settingsCard">
+    <h2>🎨 Customize</h2>
+    <label>Your name <input type="text" id="setName" placeholder="e.g. Maki"></label>
+    <label>Theme
+      <select id="setTheme">
+        <option value="emerald">💚 Emerald & Gold</option>
+        <option value="purple">💜 Royal Purple</option>
+        <option value="ocean">🌊 Ocean Blue</option>
+        <option value="sunset">🌅 Sunset</option>
+        <option value="rose">🌸 Rose</option>
+      </select>
+    </label>
+    <label>Currency symbol <input type="text" id="setCurrency" value="KSh" maxlength="6"></label>
+    <label>Text size
+      <select id="setFont">
+        <option value="16">Normal</option>
+        <option value="18">Large</option>
+        <option value="20">Extra large</option>
+      </select>
+    </label>
+    <label>Animations
+      <select id="setAnim">
+        <option value="on">On ✨</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+    <button id="saveSettings">Save settings</button>
   </section>
 
   <section class="card">

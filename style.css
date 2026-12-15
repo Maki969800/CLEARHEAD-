@@ -107,3 +107,10 @@ button:hover{transform:translateY(-1px);box-shadow:0 16px 34px rgba(16,185,129,.
 #motivation{transition:opacity .25s}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* --- Themes & customization --- */
+html[data-theme="purple"]{--emerald:#8b5cf6;--mint:#c4b5fd;--gold:#e879f9;--gold2:#f0abfc}
+html[data-theme="ocean"]{--emerald:#0ea5e9;--mint:#7dd3fc;--gold:#2dd4bf;--gold2:#99f6e4}
+html[data-theme="sunset"]{--emerald:#f97316;--mint:#fdba74;--gold:#ef4444;--gold2:#fca5a5}
+html[data-theme="rose"]{--emerald:#ec4899;--mint:#f9a8d4;--gold:#a78bfa;--gold2:#ddd6fe}
+html[data-anim="off"] *{animation:none!important;transition:none!important}
