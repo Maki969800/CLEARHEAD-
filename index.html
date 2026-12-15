@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClearHead — Quit Weed, One Day at a Time</title>
+<meta name="theme-color" content="#14532d">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🌿 ClearHead</h1>
+  <p>Quit weed, one day at a time. No judgment — just progress.</p>
+</header>
+
+<main>
+  <section class="card hero">
+    <div class="streak"><span id="streakDays">0</span><small>days smoke-free</small></div>
+    <div class="stats">
+      <div><strong id="moneySaved">KSh 0</strong><small>saved</small></div>
+      <div><strong id="jointsAvoided">0</strong><small>joints avoided</small></div>
+      <div><strong id="cravingsBeaten">0</strong><small>cravings beaten</small></div>
+    </div>
+    <p id="quitDateLabel" class="muted"></p>
+  </section>
+
+  <section class="card" id="setupCard">
+    <h2>Your quit plan</h2>
+    <label>Quit date <input type="date" id="quitDate"></label>
+    <label>Joints per day before <input type="number" id="jointsPerDay" min="0" step="0.5" value="2"></label>
+    <label>Cost per joint (KSh) <input type="number" id="costPerJoint" min="0" step="10" value="100"></label>
+    <label>Why are you quitting? <input type="text" id="reason" placeholder="e.g. save money, clear mind, better sleep"></label>
+    <button id="savePlan">Save my plan</button>
+  </section>
+
+  <section class="card">
+    <h2>😮‍💨 Craving hitting right now?</h2>
+    <p>Most cravings peak and fade in about 15–20 minutes. Ride this one out:</p>
+    <div class="timer" id="urgeTimer">15:00</div>
+    <button id="startUrge">Start 15-minute urge timer</button>
+    <button id="beatCraving" class="secondary">I beat this craving 💪</button>
+    <div class="breath" id="breathBox">Tap start, then breathe with the circle.</div>
+  </section>
+
+  <section class="card">
+    <h2>✅ Daily check-in</h2>
+    <p id="checkinStatus" class="muted">Not checked in today.</p>
+    <label>Mood today
+      <select id="mood">
+        <option value="great">😄 Great</option>
+        <option value="okay" selected>🙂 Okay</option>
+        <option value="rough">😖 Rough</option>
+        <option value="craving">🔥 Strong cravings</option>
+      </select>
+    </label>
+    <button id="checkin">Check in smoke-free today</button>
+    <button id="slipped" class="danger">I slipped — reset streak</button>
+    <p class="muted">A slip is data, not failure. Note the trigger, adjust, keep going.</p>
+  </section>
+
+  <section class="card">
+    <h2>🏆 Milestones</h2>
+    <ul id="milestones"></ul>
+  </section>
+
+  <section class="card">
+    <h2>🧠 When the urge talks</h2>
+    <p id="motivation"></p>
+    <button id="newMotivation" class="secondary">Another reminder</button>
+  </section>
+
+  <footer class="muted">
+    ClearHead is a self-help tracker, not medical advice. If withdrawal feels severe
+    (bad anxiety, insomnia, mood swings), talk to a doctor or a trusted professional.
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

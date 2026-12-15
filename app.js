@@ -1,0 +1,169 @@
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('clearhead:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { localStorage.setItem('clearhead:' + k, JSON.stringify(v)); }
+};
+
+const MILESTONES = [
+  [1, 'First 24 hours — the hardest day is behind you'],
+  [3, '3 days — cravings start losing their grip'],
+  [7, '1 week smoke-free 🎉'],
+  [14, '2 weeks — sleep and dreams often get vivid around now'],
+  [30, '1 month — money saved is getting real'],
+  [60, '2 months — new habits are forming'],
+  [90, '3 months — a whole season clear-headed'],
+  [180, '6 months — half a year!'],
+  [365, '1 YEAR smoke-free 🏆']
+];
+
+const REMINDERS = [
+  'You don\'t have to quit forever. Just don\'t smoke today.',
+  'A craving is a wave. Waves always come down.',
+  'Future you is watching. Make them proud.',
+  'Drink water. Eat something. Walk around the block. Then decide.',
+  'You\'ve already beaten cravings before. This one is no different.',
+  'The money you save today is real. The high lasts an hour.',
+  'Boredom is a trigger, not a command. Change the scene.',
+  'Call or text someone who knows you\'re quitting.'
+];
+
+function plan() {
+  return store.get('plan', null);
+}
+
+function daysSmokeFree() {
+  const p = plan();
+  if (!p || !p.quitDate) return 0;
+  const start = new Date(p.quitDate + 'T00:00:00');
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.floor((now - start) / 86400000));
+}
+
+function render() {
+  const p = plan();
+  const days = daysSmokeFree();
+  $('streakDays').textContent = days;
+  if (p) {
+    $('quitDate').value = p.quitDate;
+    $('jointsPerDay').value = p.jointsPerDay;
+    $('costPerJoint').value = p.costPerJoint;
+    $('reason').value = p.reason || '';
+    const saved = Math.round(days * p.jointsPerDay * p.costPerJoint);
+    $('moneySaved').textContent = 'KSh ' + saved.toLocaleString();
+    $('jointsAvoided').textContent = Math.round(days * p.jointsPerDay);
+    $('quitDateLabel').textContent = 'Quit date: ' + p.quitDate + (p.reason ? ' · Why: ' + p.reason : '');
+  }
+  $('cravingsBeaten').textContent = store.get('cravingsBeaten', 0);
+  $('milestones').innerHTML = MILESTONES.map(([d, label]) =>
+    `<li class="${days >= d ? 'done' : ''}">${days >= d ? '✅' : '⬜'} Day ${d} — ${label}</li>`).join('');
+  const today = new Date().toISOString().slice(0, 10);
+  const last = store.get('lastCheckin', null);
+  $('checkinStatus').textContent = last === today
+    ? '✅ Checked in today. See you tomorrow.'
+    : 'Not checked in today.';
+}
+
+$('savePlan').onclick = () => {
+  const quitDate = $('quitDate').value || new Date().toISOString().slice(0, 10);
+  store.set('plan', {
+    quitDate,
+    jointsPerDay: parseFloat($('jointsPerDay').value) || 0,
+    costPerJoint: parseFloat($('costPerJoint').value) || 0,
+    reason: $('reason').value.trim()
+  });
+  render();
+  alert('Plan saved. Day one starts now 💪');
+};
+
+$('beatCraving').onclick = () => {
+  store.set('cravingsBeaten', store.get('cravingsBeaten', 0) + 1);
+  render();
+};
+
+$('checkin').onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  store.set('lastCheckin', today);
+  const log = store.get('moodLog', []);
+  log.push({ date: today, mood: $('mood').value });
+  store.set('moodLog', log);
+  if (!plan()) {
+    store.set('plan', { quitDate: today, jointsPerDay: 2, costPerJoint: 100, reason: '' });
+  }
+  render();
+};
+
+$('slipped').onclick = () => {
+  if (!confirm('Reset your streak to today? No shame — what matters is you came back.')) return;
+  const p = plan() || { jointsPerDay: 2, costPerJoint: 100, reason: '' };
+  p.quitDate = new Date().toISOString().slice(0, 10);
+  store.set('plan', p);
+  render();
+};
+
+// 15-minute urge timer + breathing circle
+let urgeInterval = null;
+$('startUrge').onclick = () => {
+  clearInterval(urgeInterval);
+  let seconds = 15 * 60;
+  const box = $('breathBox');
+  box.textContent = 'Breathe in…';
+  box.classList.add('in');
+  let breathingIn = true;
+  const breathInterval = setInterval(() => {
+    breathingIn = !breathingIn;
+    box.classList.toggle('in', breathingIn);
+    box.textContent = breathingIn ? 'Breathe in…' : 'Breathe out…';
+  }, 4000);
+  urgeInterval = setInterval(() => {
+    seconds--;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    $('urgeTimer').textContent = `${m}:${s}`;
+    if (seconds <= 0) {
+      clearInterval(urgeInterval);
+      clearInterval(breathInterval);
+      box.classList.remove('in');
+      box.textContent = 'You rode it out. That craving is beaten 🏆';
+      $('beatCraving').click();
+    }
+  }, 1000);
+};
+
+function newReminder() {
+  $('motivation').textContent = REMINDERS[Math.floor(Math.random() * REMINDERS.length)];
+}
+$('newMotivation').onclick = newReminder;
+
+if (!$('quitDate').value) $('quitDate').value = new Date().toISOString().slice(0, 10);
+newReminder();
+render();
+
+// Confetti celebration (check-in / craving beaten)
+function confetti() {
+  const c = document.createElement('canvas');
+  c.className = 'confetti';
+  c.width = innerWidth; c.height = innerHeight;
+  document.body.appendChild(c);
+  const ctx = c.getContext('2d');
+  const colors = ['#6ee7b7', '#10b981', '#f5d67b', '#d4af37', '#ffffff'];
+  const parts = Array.from({length: 130}, () => ({
+    x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.4,
+    w: 6 + Math.random() * 7, h: 8 + Math.random() * 10,
+    vy: 2.2 + Math.random() * 3.2, vx: -1.6 + Math.random() * 3.2,
+    rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const start = performance.now();
+  (function frame(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (t - start < 2600) requestAnimationFrame(frame); else c.remove();
+  })(start);
+}
+$('checkin').addEventListener('click', confetti);
+$('beatCraving').addEventListener('click', confetti);
